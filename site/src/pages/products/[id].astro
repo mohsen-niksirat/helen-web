@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import catalog from '../../data/catalog.json';
+import { formatToman } from '../../lib/pricing.js';
+import { withBase } from '../../lib/url.js';
+
+export function getStaticPaths() {
+  return catalog
+    .filter((p) => p.status === 'published')
+    .map((product) => ({ params: { id: product.id }, props: { product } }));
+}
+
+const { product } = Astro.props;
+const photos = (product.photos?.length ? product.photos : ['/images/logo.jpg']).map((p) => withBase(p));
+const currentPrice = product.priceToman ?? null;
+
+const inquiryText = encodeURIComponent(`سلام، برای استعلام و سفارش «${product.title}» (کد ${product.id}) پیام می‌دهم.`);
+const whatsappUrl = `https://wa.me/989120216149?text=${inquiryText}`;
+const telegramUrl = `https://t.me/moble_helen_admin2`;
+
+const related = catalog
+  .filter((p) => p.status === 'published' && p.id !== product.id && p.category === product.category)
+  .slice(0, 4);
+---
+<Base title={product.title} description={product.description}>
+  <section class="section" style="padding-top: 36px;">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="مسیر صفحه">
+        <a href={withBase('/')}>خانه</a>
+        <span>/</span>
+        <a href={withBase('/products/')}>محصولات</a>
+        <span>/</span>
+        <span>{product.title}</span>
+      </nav>
+
+      <div class="pdp-grid">
+        <div>
+          <div class="gallery-main" id="gallery-main">
+            <img id="main-photo" src={photos[0]} alt={product.title} />
+            <span class="zoom-hint">برای بزرگ‌نمایی کلیک کنید</span>
+          </div>
+          {photos.length > 1 && (
+            <div class="gallery-thumbs">
+              {photos.map((src, i) => (
+                <button type="button" class={`thumb-btn ${i === 0 ? 'active' : ''}`} data-src={src} aria-label={`تصویر ${i + 1}`}>
+                  <img src={src} alt={`${product.title} - تصویر ${i + 1}`} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div class="pdp-info">
+          <span class="eyebrow eyebrow-dark">{product.category}</span>
+          <h1>{product.title}</h1>
+          <p style="color: var(--ink-soft); margin: 0; white-space: pre-line;">{product.description}</p>
+
+          <div class="pdp-price-box">
+            {currentPrice ? (
+              <div class="pdp-price-now">{formatToman(currentPrice)}</div>
+            ) : (
+              <div class="pdp-price-now" style="font-size: 1.25rem; color: var(--gold-dark);">استعلام قیمت</div>
+            )}
+            <div class="pdp-price-note">امکان سفارش در رنگ‌بندی دلخواه چوب و پارچه · ارسال به سراسر کشور</div>
+          </div>
+
+          <table class="specs-table">
+            <tbody>
+              <tr><th>کد محصول</th><td>{product.id}</td></tr>
+              <tr><th>دسته‌بندی</th><td>{product.category}</td></tr>
+              <tr><th>وضعیت</th><td>{product.inStock ? 'قابل سفارش و بازدید در نمایشگاه' : 'سفارشی'}</td></tr>
+            </tbody>
+          </table>
+
+          <div class="inquiry-actions">
+            <a class="btn btn-whatsapp" href={whatsappUrl} target="_blank" rel="noopener">استعلام و سفارش در واتساپ</a>
+            <a class="btn btn-telegram" href={telegramUrl} target="_blank" rel="noopener">پیام به ادمین تلگرام</a>
+            <a class="btn btn-outline" href="tel:09120216149">تماس مستقیم: ۰۹۱۲ ۰۲۱ ۶۱۴۹</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section section-cream">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>محصولات مشابه</h2>
+            <p>مدل‌های دیگر در دسته‌ی {product.category}</p>
+          </div>
+          <a class="section-link" href={withBase('/products/')}>مشاهده همه ←</a>
+        </div>
+        <div class="grid">
+          {related.map((item) => <ProductCard product={item} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="zoom-modal" id="zoom-modal" aria-hidden="true">
+    <button type="button" class="zoom-close" id="zoom-close" aria-label="بستن">×</button>
+    <img id="zoom-img" src={photos[0]} alt={product.title} />
+  </div>
+</Base>
+
+<script>
+  const mainPhoto = document.getElementById('main-photo') as HTMLImageElement | null;
+  const zoomImg = document.getElementById('zoom-img') as HTMLImageElement | null;
+  const zoomModal = document.getElementById('zoom-modal');
+  const zoomClose = document.getElementById('zoom-close');
+  const galleryMain = document.getElementById('gallery-main');
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb-btn'));
+
+  thumbs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src;
+      if (!src || !mainPhoto) return;
+      mainPhoto.src = src;
+      if (zoomImg) zoomImg.src = src;
+      thumbs.forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  galleryMain?.addEventListener('click', () => {
+    zoomModal?.classList.add('open');
+    zoomModal?.setAttribute('aria-hidden', 'false');
+  });
+
+  const closeZoom = () => {
+    zoomModal?.classList.remove('open');
+    zoomModal?.setAttribute('aria-hidden', 'true');
+  };
+  zoomClose?.addEventListener('click', closeZoom);
+  zoomModal?.addEventListener('click', (e) => {
+    if (e.target === zoomModal) closeZoom();
+  });
+</script>

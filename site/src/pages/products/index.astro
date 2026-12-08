@@ -1,0 +1,168 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import catalog from '../../data/catalog.json';
+import categories from '../../data/categories.json';
+
+const published = catalog
+  .filter((p) => p.status === 'published')
+  .map((p) => ({
+    ...p,
+    computedPrice: p.priceToman ?? 0,
+  }));
+---
+<Base title="کاتالوگ محصولات" description="مشاهده و مقایسه تمام محصولات مبل هلن: مبل کلاسیک، نئوکلاسیک، فرانسوی، راحتی و غذاخوری.">
+  <section class="section" style="padding-top: 44px;">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">کاتالوگ کامل</span>
+          <h1>محصولات مبل هلن</h1>
+          <p>جستجو، فیلتر بر اساس سبک و محدوده قیمت</p>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input class="filter-input" id="q" type="search" placeholder="جستجوی نام مدل (مثلاً فرانسوی، کارلو، نادیا...)" aria-label="جستجو" />
+        <select class="filter-select" id="cat" aria-label="دسته‌بندی">
+          <option value="">همه دسته‌بندی‌ها</option>
+          {categories.map((c) => (
+            <option value={c.name} data-id={c.id}>{c.name}</option>
+          ))}
+        </select>
+        <select class="filter-select" id="price-range" aria-label="محدوده قیمت">
+          <option value="">همه قیمت‌ها</option>
+          <option value="priced">دارای قیمت درج‌شده</option>
+          <option value="0-250000000">تا ۲۵۰ میلیون تومان</option>
+          <option value="250000000-400000000">۲۵۰ تا ۴۰۰ میلیون تومان</option>
+          <option value="400000000-9999999999">بالای ۴۰۰ میلیون تومان</option>
+        </select>
+        <select class="filter-select" id="sort" aria-label="مرتب‌سازی">
+          <option value="newest">جدیدترین</option>
+          <option value="price-asc">ارزان‌ترین</option>
+          <option value="price-desc">گران‌ترین</option>
+        </select>
+      </div>
+
+      <div class="active-filters">
+        <div class="chips" id="cat-chips">
+          <button type="button" class="chip active" data-cat="">همه</button>
+          {categories.map((c) => (
+            <button type="button" class="chip" data-cat={c.name} data-id={c.id}>{c.name}</button>
+          ))}
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span id="result-count"></span>
+          <button type="button" class="chip" id="reset-filters" style="display: none;">پاک کردن فیلترها</button>
+        </div>
+      </div>
+
+      <div class="grid" id="product-grid">
+        {published.map((product) => (
+          <div
+            class="product-item"
+            data-title={product.title.toLowerCase()}
+            data-cat={product.category}
+            data-price={product.computedPrice}
+            data-date={product.postedAt}
+          >
+            <ProductCard product={product} />
+          </div>
+        ))}
+      </div>
+
+      <div id="empty-state" style="display: none; text-align: center; padding: 56px 20px; color: var(--ink-soft);">
+        <p style="font-size: 1.05rem; margin: 0 0 12px;">محصولی با این فیلترها پیدا نشد.</p>
+        <button type="button" class="btn btn-outline" id="empty-reset">نمایش همه محصولات</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const qEl = document.getElementById('q') as HTMLInputElement;
+  const catEl = document.getElementById('cat') as HTMLSelectElement;
+  const priceEl = document.getElementById('price-range') as HTMLSelectElement;
+  const sortEl = document.getElementById('sort') as HTMLSelectElement;
+  const grid = document.getElementById('product-grid')!;
+  const items = Array.from(grid.querySelectorAll<HTMLElement>('.product-item'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('#cat-chips .chip'));
+  const countEl = document.getElementById('result-count')!;
+  const resetBtn = document.getElementById('reset-filters')!;
+  const emptyState = document.getElementById('empty-state')!;
+  const emptyReset = document.getElementById('empty-reset')!;
+
+  const faNum = new Intl.NumberFormat('fa-IR');
+
+  function syncHash() {
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const opt = Array.from(catEl.options).find((o) => o.dataset.id === hash);
+    if (opt) catEl.value = opt.value;
+  }
+
+  function apply() {
+    const q = (qEl.value || '').trim().toLowerCase();
+    const cat = catEl.value;
+    const range = priceEl.value;
+    const sort = sortEl.value;
+
+    let minP = 0, maxP = Infinity;
+    if (range && range !== 'priced') {
+      const [a, b] = range.split('-').map(Number);
+      minP = a; maxP = b;
+    }
+
+    chips.forEach((c) => c.classList.toggle('active', (c.dataset.cat || '') === cat));
+
+    const visible: HTMLElement[] = [];
+    for (const el of items) {
+      const title = el.dataset.title || '';
+      const elCat = el.dataset.cat || '';
+      const price = Number(el.dataset.price || 0);
+      const matchQ = !q || title.includes(q) || elCat.toLowerCase().includes(q);
+      const matchCat = !cat || elCat === cat;
+      const matchPrice = !range
+        ? true
+        : range === 'priced'
+          ? price > 0
+          : (price > 0 && price >= minP && price <= maxP);
+      const show = matchQ && matchCat && matchPrice;
+      el.style.display = show ? '' : 'none';
+      if (show) visible.push(el);
+    }
+
+    visible.sort((a, b) => {
+      if (sort === 'price-asc') return (Number(a.dataset.price) || Infinity) - (Number(b.dataset.price) || Infinity);
+      if (sort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+      return (b.dataset.date || '').localeCompare(a.dataset.date || '');
+    });
+    visible.forEach((el) => grid.appendChild(el));
+
+    countEl.textContent = `${faNum.format(visible.length)} محصول`;
+    const hasFilter = Boolean(q || cat || range);
+    resetBtn.style.display = hasFilter ? '' : 'none';
+    emptyState.style.display = visible.length === 0 ? '' : 'none';
+  }
+
+  function resetAll() {
+    qEl.value = '';
+    catEl.value = '';
+    priceEl.value = '';
+    sortEl.value = 'newest';
+    history.replaceState(null, '', window.location.pathname);
+    apply();
+  }
+
+  chips.forEach((c) => c.addEventListener('click', () => {
+    catEl.value = c.dataset.cat || '';
+    apply();
+  }));
+  [qEl, catEl, priceEl, sortEl].forEach((el) => el.addEventListener('input', apply));
+  resetBtn.addEventListener('click', resetAll);
+  emptyReset.addEventListener('click', resetAll);
+  window.addEventListener('hashchange', () => { syncHash(); apply(); });
+
+  syncHash();
+  apply();
+</script>

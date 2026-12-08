@@ -1,0 +1,210 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import catalog from '../data/catalog.json';
+import categories from '../data/categories.json';
+import { withBase } from '../lib/url.js';
+
+const published = catalog
+  .filter((p) => p.status === 'published')
+  .sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+
+const heroProduct = published.find((p) => p.photos?.length) || published[0];
+const heroImg = withBase(heroProduct?.photos?.[0] || '/images/logo.jpg');
+
+const featured = published.slice(0, 8);
+
+const categoryCards = categories
+  .map((c) => {
+    const items = published.filter((p) => p.category === c.name);
+    const cover = withBase(items.find((p) => p.photos?.length)?.photos?.[0] || '/images/logo.jpg');
+    return { ...c, count: items.length, cover };
+  })
+  .filter((c) => c.count > 0);
+
+const classicCover = withBase(published.find((p) => p.category === 'مبل کلاسیک' && p.photos?.length)?.photos?.[0] || heroProduct?.photos?.[0] || '/images/logo.jpg');
+const frenchCover = withBase(published.find((p) => p.category === 'مبل فرانسوی' && p.photos?.length)?.photos?.[0] || heroProduct?.photos?.[0] || '/images/logo.jpg');
+const diningCover = withBase(published.find((p) => p.category === 'مبل و غذاخوری' && p.photos?.length)?.photos?.[0] || heroProduct?.photos?.[0] || '/images/logo.jpg');
+const neoCover = withBase(published.find((p) => p.category === 'مبل نئوکلاسیک' && p.photos?.length)?.photos?.[0] || heroProduct?.photos?.[0] || '/images/logo.jpg');
+
+const inspoItems = [
+  { title: 'پذیرایی کلاسیک و مجلل', img: classicCover, href: withBase('/products/#classic') },
+  { title: 'چیدمان نئوکلاسیک مدرن', img: neoCover, href: withBase('/products/#neoclassic') },
+  { title: 'ست پذیرایی و غذاخوری', img: diningCover, href: withBase('/products/#french-dining') },
+];
+---
+<Base>
+  <section class="hero-editorial">
+    <img class="hero-bg" src={heroImg} alt="مبلمان کلاسیک و نئوکلاسیک مبل هلن" fetchpriority="high" />
+    <div class="hero-scrim" aria-hidden="true"></div>
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">گروه تولیدی نمایشگاهی مبل هلن</span>
+        <h1>اصالت <em>مبلمان کلاسیک و نئوکلاسیک</em> در خانه‌ی شما</h1>
+        <p>
+          تولید مستقیم از کارگاه به نمایشگاه‌های تهران و شیراز. امکان انتخاب رنگ چوب و پارچه متناسب با دکوراسیون منزل شما، همراه با ارسال به سراسر کشور.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-light" href={withBase('/products/')}>مشاهده کاتالوگ محصولات</a>
+          <a class="btn btn-light-outline" href={withBase('/about/')}>نشانی نمایشگاه‌ها</a>
+        </div>
+        <div class="hero-meta">
+          <div><strong>تولید مستقیم</strong>بدون واسطه از کارگاه</div>
+          <div><strong>تهران و شیراز</strong>بازدید حضوری نمایشگاه</div>
+          <div><strong>ارسال سراسری</strong>بسته‌بندی ایمن و پرداخت در محل</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">دسته‌بندی‌ها</span>
+          <h2>انتخاب بر اساس سبک چیدمان</h2>
+          <p>مجموعه‌ای از مبلمان کلاسیک، نئوکلاسیک، فرانسوی، راحتی و ست‌های غذاخوری</p>
+        </div>
+        <a class="section-link" href={withBase('/products/')}>مشاهده همه محصولات ←</a>
+      </div>
+      <div class="cat-grid">
+        {categoryCards.map((c) => (
+          <a class="cat-card" href={withBase(`/products/#${c.id}`)}>
+            <img src={c.cover} alt={c.name} loading="lazy" decoding="async" />
+            <div class="cat-card-body">
+              <h3>{c.name}</h3>
+              <span>{new Intl.NumberFormat('fa-IR').format(c.count)} مدل</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">کلکسیون‌های منتخب</span>
+          <h2>طراحی ماندگار برای فضاهای خاص</h2>
+        </div>
+      </div>
+      <div class="collections-grid">
+        <a class="collection-card" href={withBase('/products/#classic')}>
+          <img src={classicCover} alt="کلکسیون مبل کلاسیک هلن" loading="lazy" decoding="async" />
+          <div class="collection-body">
+            <h3>کلکسیون کلاسیک و سلطنتی</h3>
+            <p>منبت‌کاری ظریف دست، اسکلت مستحکم و پارچه‌های فاخر برای پذیرایی‌های باشکوه.</p>
+            <span class="btn btn-light">مشاهده کلکسیون</span>
+          </div>
+        </a>
+        <a class="collection-card" href={withBase('/products/#french')}>
+          <img src={frenchCover} alt="کلکسیون مبل فرانسوی هلن" loading="lazy" decoding="async" />
+          <div class="collection-body">
+            <h3>کلکسیون فرانسوی</h3>
+            <p>خطوط نرم و متعادل، ایده‌آل برای فضاهای روشن و جهیزیه‌های امروزی.</p>
+            <span class="btn btn-light-outline">مشاهده کلکسیون</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">جدیدترین آثار</span>
+          <h2>محصولات منتخب مبل هلن</h2>
+          <p>جدیدترین مدل‌های تولیدی و نمایشگاهی مبل هلن</p>
+        </div>
+        <a class="section-link" href={withBase('/products/')}>همه {new Intl.NumberFormat('fa-IR').format(published.length)} محصول ←</a>
+      </div>
+      <div class="grid">
+        {featured.map((product) => <ProductCard product={product} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream">
+    <div class="container story-grid">
+      <div class="story-media">
+        <img src={classicCover} alt="نمایشگاه مبل هلن" loading="lazy" decoding="async" />
+      </div>
+      <div>
+        <span class="eyebrow eyebrow-dark">داستان ما</span>
+        <h2 style="font-size: clamp(1.5rem, 2.6vw, 2.05rem); margin: 0 0 16px; font-weight: 900;">تولیدی و نمایشگاه مستقیم، نه صرفاً فروشگاه</h2>
+        <p style="color: var(--ink-soft); margin: 0 0 14px;">
+          گروه تولیدی نمایشگاهی مبل هلن با تمرکز بر کیفیت چوب، ظرافت منبت و دوخت دقیق پارچه، محصولات خود را مستقیماً در نمایشگاه‌های تهران و شیراز عرضه می‌کند.
+        </p>
+        <p style="color: var(--ink-soft); margin: 0;">
+          پیش از ثبت سفارش می‌توانید مدل‌ها را از نزدیک بررسی کنید و ترکیب رنگ چوب و پارچه را دقیقاً مطابق سلیقه‌ی فضای خود سفارش دهید.
+        </p>
+        <div class="branch-list">
+          <div class="branch-card">
+            <strong>شعبه تهران</strong>
+            <span>اتوبان آزادگان، خ عرفان، خ حشمت، نبش اقاقیای جنوبی، مبل هلن</span>
+          </div>
+          <div class="branch-card">
+            <strong>شعبه شیراز</strong>
+            <span>زرهی، نبش کوچه ششم، باغ حوض، مبل هلن</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">الهام چیدمان</span>
+          <h2>هماهنگی در فضای واقعی</h2>
+        </div>
+      </div>
+      <div class="inspo-grid">
+        {inspoItems.map((item) => (
+          <a class="inspo-card" href={item.href}>
+            <img src={item.img} alt={item.title} loading="lazy" decoding="async" />
+            <div class="inspo-caption">{item.title}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream">
+    <div class="container">
+      <div class="trust-grid">
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          </div>
+          <h3>ارسال ویژه سراسری</h3>
+          <p>حمل تخصصی مبلمان با بسته‌بندی ایمن به تهران، شیراز و تمام شهرهای ایران.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7z"/></svg>
+          </div>
+          <h3>ضمانت اصالت کالا</h3>
+          <p>تضمین کیفیت چوب، فوم و پارچه مطابق مشخصات تاییدشده در زمان سفارش.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <h3>پشتیبانی ۲۴ ساعته</h3>
+          <p>پاسخگویی و مشاوره انتخاب مدل و پارچه از طریق تلفن، واتساپ، تلگرام و بله.</p>
+        </div>
+        <div class="trust-card">
+          <div class="trust-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/></svg>
+          </div>
+          <h3>پرداخت در محل</h3>
+          <p>امکان هماهنگی پرداخت مطمئن و بررسی کالا پیش از تحویل نهایی.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

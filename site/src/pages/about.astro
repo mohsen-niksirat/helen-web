@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import catalog from '../data/catalog.json';
+import { withBase } from '../lib/url.js';
+
+const showcaseImg = withBase(catalog.find((p) => p.photos?.length)?.photos?.[0] || '/images/logo.jpg');
+---
+<Base title="درباره مبل هلن و شعب" description="معرفی گروه تولیدی نمایشگاهی مبل هلن، نشانی نمایشگاه‌های تهران و شیراز و راه‌های ارتباطی.">
+  <section class="section" style="padding-top: 48px;">
+    <div class="container story-grid">
+      <div>
+        <span class="eyebrow eyebrow-dark">گروه تولیدی نمایشگاهی مبل هلن</span>
+        <h1 style="font-size: clamp(1.8rem, 3.2vw, 2.5rem); margin: 0 0 18px; font-weight: 900; line-height: 1.35;">
+          اصالت ساخت دست، مستقیم از کارگاه به خانه‌ی شما
+        </h1>
+        <p style="color: var(--ink-soft); margin: 0 0 14px;">
+          مبل هلن یک گروه تولیدی و نمایشگاهی است که تمامی مراحل طراحی، ساخت اسکلت، منبت‌کاری، رنگ و رویه‌کوبی را زیر یک سقف انجام می‌دهد.
+        </p>
+        <p style="color: var(--ink-soft); margin: 0 0 24px;">
+          به همین دلیل مشتریان ما می‌توانند هر مدل را از نزدیک در نمایشگاه‌های تهران و شیراز بررسی کنند و رنگ چوب و پارچه را مطابق سلیقه‌ی فضای خود سفارش دهند.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={withBase('/products/')}>مشاهده کاتالوگ محصولات</a>
+          <a class="btn btn-outline" href="tel:09120216149">تماس: ۰۹۱۲ ۰۲۱ ۶۱۴۹</a>
+        </div>
+      </div>
+      <div class="story-media">
+        <img src={showcaseImg} alt="مبل هلن" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-cream">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow-dark">بازدید حضوری</span>
+          <h2>نشانی نمایشگاه‌ها و راه‌های ارتباطی</h2>
+        </div>
+      </div>
+      <div class="collections-grid">
+        <div class="branch-card" style="padding: 28px;">
+          <strong style="font-size: 1.1rem; margin-bottom: 10px;">شعبه تهران</strong>
+          <p style="margin: 0 0 16px; color: var(--ink-soft);">اتوبان آزادگان، خ عرفان، خ حشمت، نبش اقاقیای جنوبی، مبل هلن</p>
+          <a class="btn btn-outline" href="tel:09120216149">تماس با نمایشگاه</a>
+        </div>
+        <div class="branch-card" style="padding: 28px;">
+          <strong style="font-size: 1.1rem; margin-bottom: 10px;">شعبه شیراز</strong>
+          <p style="margin: 0 0 16px; color: var(--ink-soft);">زرهی، نبش کوچه ششم، باغ حوض، مبل هلن</p>
+          <a class="btn btn-outline" href="https://wa.me/989120216149" target="_blank" rel="noopener">ارتباط در واتساپ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

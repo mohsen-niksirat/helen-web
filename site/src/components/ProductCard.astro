@@ -1,0 +1,30 @@
+---
+import { formatToman } from '../lib/pricing.js';
+import { withBase } from '../lib/url.js';
+
+const { product } = Astro.props;
+const currentPrice = product.priceToman ?? null;
+const cover = withBase(product.photos?.[0] || '/images/logo.jpg');
+---
+<article class="card">
+  <a href={withBase(`/products/${product.id}/`)} class="card-media">
+    <img src={cover} alt={product.title} loading="lazy" decoding="async" />
+    <div class="card-badges">
+      {product.photos?.length > 1 && <span class="badge">{new Intl.NumberFormat('fa-IR').format(product.photos.length)} تصویر</span>}
+      {!product.inStock && <span class="badge">سفارشی</span>}
+    </div>
+  </a>
+  <div class="card-body">
+    <span class="card-cat">{product.category}</span>
+    <h3 class="card-title">
+      <a href={withBase(`/products/${product.id}/`)}>{product.title}</a>
+    </h3>
+    <div class="card-price-row">
+      {currentPrice ? (
+        <span class="price-now">{formatToman(currentPrice)}</span>
+      ) : (
+        <span class="price-inquiry">استعلام قیمت</span>
+      )}
+    </div>
+  </div>
+</article>

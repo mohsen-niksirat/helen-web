@@ -1,0 +1,88 @@
+---
+import { withBase } from '../lib/url.js';
+
+const current = Astro.url.pathname;
+const navItems = [
+  { href: withBase('/'), label: 'خانه' },
+  { href: withBase('/products/'), label: 'کاتالوگ محصولات' },
+  { href: withBase('/products/#classic'), label: 'کلاسیک و نئوکلاسیک' },
+  { href: withBase('/products/#french'), label: 'فرانسوی' },
+  { href: withBase('/about/'), label: 'درباره و شعب' },
+];
+---
+<div class="announce">
+  شعب تهران و شیراز • ارسال به سراسر کشور • خرید مستقیم از تولیدی مبل هلن
+</div>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>
+      <img class="brand-logo" src={withBase('/images/logo.jpg')} alt="لوگوی مبل هلن" width="44" height="44" />
+      <span class="brand-text">
+        <strong>مبل هلن</strong>
+        <small>تولیدی و نمایشگاه مبلمان</small>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="منوی اصلی">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a class="header-cta" href="tel:09120216149">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        ۰۹۱۲ ۰۲۱ ۶۱۴۹
+      </a>
+      <button class="menu-toggle" id="open-drawer" type="button" aria-label="باز کردن منو">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <strong>مبل هلن</strong>
+      <button class="drawer-close" id="close-drawer" type="button" aria-label="بستن منو">×</button>
+    </div>
+    <nav class="drawer-links" aria-label="منوی موبایل">
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={current === item.href ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <div style="margin-top: auto; display: grid; gap: 10px;">
+      <a class="btn btn-primary" href="tel:09120216149">تماس: ۰۹۱۲ ۰۲۱ ۶۱۴۹</a>
+      <a class="btn btn-outline" href="https://wa.me/989120216149" target="_blank" rel="noopener">مشاوره در واتساپ</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const drawer = document.getElementById('mobile-drawer');
+  const openBtn = document.getElementById('open-drawer');
+  const closeBtn = document.getElementById('close-drawer');
+  const close = () => {
+    drawer?.classList.remove('open');
+    drawer?.setAttribute('aria-hidden', 'true');
+  };
+  openBtn?.addEventListener('click', () => {
+    drawer?.classList.add('open');
+    drawer?.setAttribute('aria-hidden', 'false');
+  });
+  closeBtn?.addEventListener('click', close);
+  drawer?.addEventListener('click', (e) => {
+    if (e.target === drawer) close();
+  });
+</script>

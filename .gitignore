@@ -1,0 +1,7 @@
+node_modules/
+site/node_modules/
+site/dist/
+site/.astro/
+raw/
+.DS_Store
+Thumbs.db
