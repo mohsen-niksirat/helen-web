@@ -3,10 +3,12 @@ name: Deploy Helen Web to GitHub Pages
 on:
   push:
     branches: ["main"]
+  repository_dispatch:
+    types: [new-furniture-post]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -27,6 +29,20 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: site/package-lock.json
+
+      - name: Apply dispatched furniture post
+        if: github.event_name == 'repository_dispatch'
+        env:
+          PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
+        run: |
+          node scripts/add-dispatch-product.mjs
+          git config user.name "helen-bot[bot]"
+          git config user.email "helen-bot[bot]@users.noreply.github.com"
+          git add site/src/data/catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(catalog): sync furniture post from Telegram [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Install dependencies
         working-directory: site
