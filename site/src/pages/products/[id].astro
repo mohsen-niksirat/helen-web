@@ -87,13 +87,28 @@ const related = catalog
           {Array.isArray(product.items) && product.items.length > 0 && (
             <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
               <h3 style="margin: 0 0 12px; font-size: 1rem; font-weight: 800;">اجزای این مجموعه</h3>
-              <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 0.9rem;">
-                {product.items.map((item) => (
-                  <li style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; background: var(--bg-cream); border-radius: var(--radius-sm);">
-                    <span>{item.nameFa}</span>
-                    <strong style="color: var(--gold-dark);">{item.priceToman ? formatToman(item.priceToman) : 'استعلام قیمت'}</strong>
-                  </li>
-                ))}
+              <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 0.9rem;">
+                {product.items.map((item) => {
+                  const icon = item.code?.endsWith('-dining') ? '🍽' : item.code?.endsWith('-table') ? '🪑' : '🛋';
+                  const itemBotUrl = `https://t.me/Helen_moblbot?start=i_${item.code}`;
+                  return (
+                    <li style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg-cream); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+                      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 140px; flex: 1;">
+                        <span style="font-weight: 600;">{item.nameFa}</span>
+                        <strong style="color: var(--gold-dark); font-size: 0.85rem;">{item.priceToman ? formatToman(item.priceToman) : 'استعلام قیمت'}</strong>
+                      </div>
+                      <a
+                        class="btn btn-gold"
+                        href={itemBotUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style="padding: 7px 14px; font-size: 0.8rem; white-space: nowrap;"
+                      >
+                        {icon} پیش‌نمایش در اتاق
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
